@@ -37,7 +37,11 @@ export default function CompaniesView({ companies, search, onSearch, filter, onF
         </div>
       </div>
       <div className="card scroll">
-        <CompanyTable companies={shown} />
+        {companies.length === 0 ? (
+          <p className="mute padded">No companies yet. Log a recruiter contact to add one.</p>
+        ) : (
+          <CompanyTable companies={shown} />
+        )}
       </div>
     </>
   );
