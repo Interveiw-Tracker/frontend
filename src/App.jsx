@@ -1,16 +1,18 @@
 import { useCallback, useEffect, useState } from "react";
 import { createCompany, fetchCompanies } from "./api.js";
 import CompaniesView from "./CompaniesView.jsx";
+import CompanyPage from "./CompanyPage.jsx";
+import { useCompanyEditor } from "./useCompanyEditor.js";
 import { confetti } from "./confetti.js";
 import Header from "./Header.jsx";
 import LogContactPanel from "./LogContactPanel.jsx";
 import { PAGES } from "./pages.js";
-import { usePage, useSidebar, useTheme, useToast } from "./hooks.js";
+import { useRoute, useSidebar, useTheme, useToast } from "./hooks.js";
 import Sidebar from "./Sidebar.jsx";
 import Toast from "./Toast.jsx";
 
 export default function App() {
-  const page = usePage();
+  const { page, companyId } = useRoute();
   const [light, toggleTheme] = useTheme();
   const sidebar = useSidebar();
   const [state, setState] = useState({ status: "loading", companies: [] });
@@ -31,6 +33,14 @@ export default function App() {
   useEffect(() => {
     load();
   }, [load]);
+
+  const setCompanies = useCallback(
+    (change) => setState((current) => ({ ...current, companies: change(current.companies) })),
+    [],
+  );
+  const editor = useCompanyEditor({ setCompanies, showToast });
+  // An unknown id falls back to the list, as in the design.
+  const company = state.companies.find((candidate) => candidate.id === companyId);
 
   const saveContact = async (company) => {
     let saved;
@@ -57,7 +67,8 @@ export default function App() {
         <div id="scrim" onClick={sidebar.close} />
         <main>
           <Header
-            title={PAGES[page]}
+            title={company ? company.name : PAGES[page]}
+            showActions={!company}
             light={light}
             onToggleTheme={toggleTheme}
             menuExpanded={sidebar.expanded}
@@ -65,7 +76,7 @@ export default function App() {
             canLog={state.status === "ready"}
             onLog={() => setLogging(true)}
           />
-          <div key={page} id="view" className="pop">
+          <div key={company ? company.id : page} id="view" className="pop">
             {state.status === "loading" && <p className="card mute padded" role="status">Loading…</p>}
             {state.status === "error" && (
               <div className="card padded" role="alert">
@@ -73,7 +84,8 @@ export default function App() {
                 <button className="btn" type="button" onClick={load}>Retry</button>
               </div>
             )}
-            {state.status === "ready" && page === "companies" && (
+            {company && <CompanyPage company={company} editor={editor} />}
+            {state.status === "ready" && page === "companies" && !company && (
               <CompaniesView
                 companies={state.companies}
                 search={search}

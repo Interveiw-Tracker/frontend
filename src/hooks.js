@@ -2,22 +2,25 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { PAGES } from "./pages.js";
 import { storedLight, THEME_KEY } from "./theme.js";
 
-const pageFromHash = () => {
-  const page = window.location.hash.slice(1);
-  return Object.hasOwn(PAGES, page) ? page : "overview";
+// "#c-12" is the page of Company 12.
+const routeFromHash = () => {
+  const hash = window.location.hash.slice(1);
+  const company = /^c-(\d+)$/.exec(hash);
+  if (company) return { page: "companies", companyId: Number(company[1]) };
+  return { page: Object.hasOwn(PAGES, hash) ? hash : "overview", companyId: null };
 };
 
-export function usePage() {
-  const [page, setPage] = useState(pageFromHash);
+export function useRoute() {
+  const [route, setRoute] = useState(routeFromHash);
   useEffect(() => {
     const onChange = () => {
-      setPage(pageFromHash());
+      setRoute(routeFromHash());
       window.scrollTo(0, 0);
     };
     window.addEventListener("hashchange", onChange);
     return () => window.removeEventListener("hashchange", onChange);
   }, []);
-  return page;
+  return route;
 }
 
 export function useTheme() {

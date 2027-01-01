@@ -14,7 +14,7 @@ export default function CompanyTable({ companies }) {
       </thead>
       <tbody>
         {companies.map((company) => (
-          <tr key={company.id}>
+          <tr key={company.id} onClick={() => (window.location.hash = `c-${company.id}`)}>
             <td>
               <button className="link" type="button">{company.name}</button>
               <div className="mute">{company.role}</div>
