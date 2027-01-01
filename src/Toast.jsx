@@ -1,3 +1,3 @@
 export default function Toast({ message, visible }) {
-  return <div id="toast" role="status" className={visible ? "show" : ""}>{message}</div>;
+  return <div role="status" className={visible ? "toast show" : "toast"}>{message}</div>;
 }

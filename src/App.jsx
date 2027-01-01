@@ -49,11 +49,9 @@ export default function App() {
 
   return (
     <>
-      {logging ? (
-        <LogContactPanel onSave={saveContact} onClose={() => setLogging(false)} toast={toast} />
-      ) : (
-        <Toast {...toast} />
-      )}
+      {/* Stays mounted so that it can slide in as the panel closes. */}
+      <Toast message={toast.message} visible={toast.visible && !logging} />
+      {logging && <LogContactPanel onSave={saveContact} onClose={() => setLogging(false)} toast={toast} />}
       <div className={sidebar.className}>
         <Sidebar page={page} onNavigate={sidebar.close} />
         <div id="scrim" onClick={sidebar.close} />

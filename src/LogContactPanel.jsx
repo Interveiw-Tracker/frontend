@@ -28,9 +28,15 @@ export default function LogContactPanel({ onSave, onClose, toast }) {
     }));
   const bind = (key) => ({ id: `f-${key}`, value: draft[key], onChange: (value) => set(key, value) });
 
+  // Closing waits for a save in progress, so a failure can never lose what was typed.
+  const close = () => {
+    if (!saving.current) onClose();
+  };
+
   const submit = async (event) => {
     event.preventDefault();
     if (!draft.name.trim()) {
+      set("name", ""); // Spaces would hide the prompt.
       setNameMissing(true);
       nameInput.current.focus();
       return;
@@ -42,11 +48,15 @@ export default function LogContactPanel({ onSave, onClose, toast }) {
   };
 
   return (
-    <dialog ref={dialog} onClose={onClose}>
+    <dialog
+      ref={dialog}
+      onClose={onClose}
+      onCancel={(event) => saving.current && event.preventDefault()}
+    >
       {/* A modal dialog covers the page, so messages have to be shown inside it. */}
       <Toast {...toast} />
       <form onSubmit={submit}>
-        <button type="button" className="x" aria-label="Close" onClick={onClose}>✕</button>
+        <button type="button" className="x" aria-label="Close" onClick={close}>✕</button>
         <h2>Log a recruiter contact</h2>
         <div className="grid">
           <div>
@@ -108,7 +118,7 @@ export default function LogContactPanel({ onSave, onClose, toast }) {
         </p>
         <div className="actions">
           <button className="btn primary">Save</button>
-          <button type="button" className="btn" onClick={onClose}>Cancel</button>
+          <button type="button" className="btn" onClick={close}>Cancel</button>
         </div>
       </form>
     </dialog>
