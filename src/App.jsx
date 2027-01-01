@@ -1,16 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
-import { fetchCompanies, removeSamples } from "./api.js";
+import { fetchCompanies } from "./api.js";
 import CompaniesView from "./CompaniesView.jsx";
 import Header from "./Header.jsx";
 import { PAGES } from "./pages.js";
-import { usePage, useSidebar, useTheme, useToast } from "./hooks.js";
+import { usePage, useSidebar, useTheme } from "./hooks.js";
 import Sidebar from "./Sidebar.jsx";
 
 export default function App() {
   const page = usePage();
   const [light, toggleTheme] = useTheme();
   const sidebar = useSidebar();
-  const [toast, showToast] = useToast();
   const [state, setState] = useState({ status: "loading", companies: [] });
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("");
@@ -28,19 +27,8 @@ export default function App() {
     load();
   }, [load]);
 
-  const handleRemoveSamples = async () => {
-    try {
-      await removeSamples();
-    } catch {
-      showToast("Could not save");
-      return;
-    }
-    setState((current) => ({ ...current, companies: current.companies.filter((company) => !company.is_sample) }));
-  };
-
   return (
     <>
-      <div id="toast" role="status" className={toast.visible ? "show" : ""}>{toast.message}</div>
       <div className={sidebar.className}>
         <Sidebar page={page} onNavigate={sidebar.close} />
         <div id="scrim" onClick={sidebar.close} />
@@ -52,15 +40,6 @@ export default function App() {
             menuExpanded={sidebar.expanded}
             onToggleMenu={sidebar.toggle}
           />
-          <p className="note">
-            Companies shown at first are made-up samples.{" "}
-            <button
-              className="link"
-              type="button"
-              disabled={state.status !== "ready"}
-              onClick={handleRemoveSamples}
-            >Remove samples</button>
-          </p>
           <div key={page} id="view" className="pop">
             {state.status === "loading" && <p className="card mute padded" role="status">Loading…</p>}
             {state.status === "error" && (

@@ -5,5 +5,3 @@ async function request(path, options) {
 }
 
 export const fetchCompanies = async () => (await request("/api/companies")).json();
-
-export const removeSamples = () => request("/api/samples", { method: "DELETE" });

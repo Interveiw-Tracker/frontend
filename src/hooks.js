@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { PAGES } from "./pages.js";
 import { storedLight, THEME_KEY } from "./theme.js";
 
@@ -62,15 +62,4 @@ export function useSidebar() {
   const toggle = () => (narrow ? setOpen((value) => !value) : setHidden((value) => !value));
   const className = ["app", hidden && "nonav", open && "navopen"].filter(Boolean).join(" ");
   return { className, expanded: narrow ? open : !hidden, toggle, close };
-}
-
-export function useToast() {
-  const [toast, setToast] = useState({ message: "", visible: false });
-  const timer = useRef();
-  const show = useCallback((message) => {
-    setToast({ message, visible: true });
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setToast({ message, visible: false }), 2400);
-  }, []);
-  return [toast, show];
 }
