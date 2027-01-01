@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-
-const PAGES = ["overview", "calendar", "companies"];
+import { PAGES } from "./pages.js";
+import { storedLight, THEME_KEY } from "./theme.js";
 
 const pageFromHash = () => {
   const page = window.location.hash.slice(1);
-  return PAGES.includes(page) ? page : "overview";
+  return Object.hasOwn(PAGES, page) ? page : "overview";
 };
 
 export function usePage() {
@@ -19,16 +19,6 @@ export function usePage() {
   }, []);
   return page;
 }
-
-const THEME_KEY = "interview-tracker-theme";
-
-const storedLight = () => {
-  try {
-    return localStorage.getItem(THEME_KEY) === "light";
-  } catch {
-    return false;
-  }
-};
 
 export function useTheme() {
   const [light, setLight] = useState(storedLight);

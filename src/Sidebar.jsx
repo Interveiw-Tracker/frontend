@@ -1,4 +1,4 @@
-const LINKS = [["overview", "Overview"], ["calendar", "Calendar"], ["companies", "Companies"]];
+import { PAGES } from "./pages.js";
 
 export default function Sidebar({ page, onNavigate }) {
   return (
@@ -7,7 +7,7 @@ export default function Sidebar({ page, onNavigate }) {
         <i>✓</i>INTERVIEW<em>TRACK</em>
       </div>
       <nav id="nav">
-        {LINKS.map(([id, label]) => (
+        {Object.entries(PAGES).map(([id, label]) => (
           <a key={id} href={`#${id}`} aria-current={page === id ? "page" : undefined} onClick={onNavigate}>
             {label}
           </a>

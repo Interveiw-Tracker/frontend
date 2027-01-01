@@ -2,10 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 import { fetchCompanies, removeSamples } from "./api.js";
 import CompaniesView from "./CompaniesView.jsx";
 import Header from "./Header.jsx";
+import { PAGES } from "./pages.js";
 import { usePage, useSidebar, useTheme, useToast } from "./hooks.js";
 import Sidebar from "./Sidebar.jsx";
-
-const TITLES = { overview: "Overview", calendar: "Calendar", companies: "Companies" };
 
 export default function App() {
   const page = usePage();
@@ -47,7 +46,7 @@ export default function App() {
         <div id="scrim" onClick={sidebar.close} />
         <main>
           <Header
-            title={TITLES[page]}
+            title={PAGES[page]}
             light={light}
             onToggleTheme={toggleTheme}
             menuExpanded={sidebar.expanded}
@@ -55,9 +54,14 @@ export default function App() {
           />
           <p className="note">
             Companies shown at first are made-up samples.{" "}
-            <button className="link" type="button" onClick={handleRemoveSamples}>Remove samples</button>
+            <button
+              className="link"
+              type="button"
+              disabled={state.status !== "ready"}
+              onClick={handleRemoveSamples}
+            >Remove samples</button>
           </p>
-          <div key={page} className="pop">
+          <div key={page} id="view" className="pop">
             {state.status === "loading" && <p className="card mute padded" role="status">Loading…</p>}
             {state.status === "error" && (
               <div className="card padded" role="alert">
@@ -75,7 +79,7 @@ export default function App() {
               />
             )}
             {state.status === "ready" && page !== "companies" && (
-              <p className="mute">{TITLES[page]} is not built yet.</p>
+              <p className="mute">{PAGES[page]} is not built yet.</p>
             )}
           </div>
         </main>

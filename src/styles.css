@@ -111,4 +111,4 @@ main{max-width:none;margin:0;width:100%;padding:20px 24px 40px}h1{font-size:28px
 .card.tile.brow{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)) 160px;gap:10px;align-items:center;margin-top:6px}.card.tile.brow:hover{transform:none}.card.tile.brow select{margin:0}
 @media(max-width:900px){.card.tile.brow{grid-template-columns:1fr 1fr}}
 /* Additions for states the design does not have. */
-.padded{padding:16px;margin:0}.btn:disabled{opacity:.5;cursor:default;transform:none;box-shadow:none}
+.padded{padding:16px;margin:0}.btn:disabled,.btn.primary:disabled:hover{opacity:.5;cursor:default;transform:none;box-shadow:none}
