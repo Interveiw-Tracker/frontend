@@ -1,0 +1,26 @@
+:root {
+  --bg: #0a0d14;
+  --card: #121621;
+  --ink: #e4e7f2;
+  --mute: #8d93a6;
+  --line: #232a3a;
+  --acc: #b4f500;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "Barlow", system-ui, sans-serif; }
+main { padding: 20px 24px 40px; }
+h1 { margin: 0 0 16px; font: 800 28px "Barlow Condensed", system-ui, sans-serif; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--mute); font-weight: 500; font-size: 12px; }
+.mute { color: var(--mute); }
+.padded { padding: 16px; margin: 0; }
+.pill {
+  display: inline-block; padding: 3px 11px; border-radius: 99px; font-size: 12px; font-weight: 600;
+  background: color-mix(in srgb, var(--c) 18%, var(--card));
+  color: color-mix(in srgb, var(--c) 60%, var(--ink));
+}
+.btn { background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 99px; padding: 6px 16px; cursor: pointer; font: 700 15px "Barlow Condensed", system-ui, sans-serif; }
