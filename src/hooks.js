@@ -1,0 +1,65 @@
+import { useCallback, useEffect, useState } from "react";
+import { PAGES } from "./pages.js";
+import { storedLight, THEME_KEY } from "./theme.js";
+
+const pageFromHash = () => {
+  const page = window.location.hash.slice(1);
+  return Object.hasOwn(PAGES, page) ? page : "overview";
+};
+
+export function usePage() {
+  const [page, setPage] = useState(pageFromHash);
+  useEffect(() => {
+    const onChange = () => {
+      setPage(pageFromHash());
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener("hashchange", onChange);
+    return () => window.removeEventListener("hashchange", onChange);
+  }, []);
+  return page;
+}
+
+export function useTheme() {
+  const [light, setLight] = useState(storedLight);
+  useEffect(() => {
+    document.documentElement.classList.toggle("light", light);
+    try {
+      localStorage.setItem(THEME_KEY, light ? "light" : "dark");
+    } catch {
+      // The choice just isn't remembered if the browser blocks storage.
+    }
+  }, [light]);
+  return [light, () => setLight((value) => !value)];
+}
+
+const NARROW = "(max-width:900px)";
+
+// On wide screens the hamburger hides the sidebar; on narrow ones it slides it over the page.
+export function useSidebar() {
+  const [hidden, setHidden] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [narrow, setNarrow] = useState(() => window.matchMedia(NARROW).matches);
+  const close = useCallback(() => setOpen(false), []);
+
+  useEffect(() => {
+    const media = window.matchMedia(NARROW);
+    const onResize = () => {
+      setNarrow(media.matches);
+      close();
+    };
+    const onKey = (event) => {
+      if (event.key === "Escape") close();
+    };
+    media.addEventListener("change", onResize);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      media.removeEventListener("change", onResize);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [close]);
+
+  const toggle = () => (narrow ? setOpen((value) => !value) : setHidden((value) => !value));
+  const className = ["app", hidden && "nonav", open && "navopen"].filter(Boolean).join(" ");
+  return { className, expanded: narrow ? open : !hidden, toggle, close };
+}

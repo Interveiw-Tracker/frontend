@@ -1,14 +1,5 @@
 import { formatDate, formatSalary, formatTentativeDate } from "./format.js";
-
-const STATUS_COLOURS = {
-  "Call received": "#1d8fd1",
-  "In process": "#00a390",
-  "Awaiting response": "#e09a00",
-  Offer: "#16884a",
-  Rejected: "#c8362f",
-  Declined: "#c2610c",
-  "No response": "#8453c4",
-};
+import { STATUS_COLOURS } from "./statuses.js";
 
 const HEADINGS = ["Company", "Status", "Recruiter", "Salary discussed", "Location", "Contacted on", "Tentative date"];
 
@@ -25,7 +16,7 @@ export default function CompanyTable({ companies }) {
         {companies.map((company) => (
           <tr key={company.id}>
             <td>
-              <strong>{company.name}</strong>
+              <button className="link" type="button">{company.name}</button>
               <div className="mute">{company.role}</div>
             </td>
             <td>
