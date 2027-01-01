@@ -15,7 +15,7 @@ export const newRound = () => ({
 const NULLABLE = ["contacted_on", "tentative_date", "current_ctc", "expected_ctc", "offered_ctc", "round_date", "round_time"];
 
 // Empty date and number inputs are "no value" to the API.
-const blanksToNull = (record) =>
+export const blanksToNull = (record) =>
   Object.fromEntries(Object.entries(record).map(([key, value]) => [key, NULLABLE.includes(key) && value === "" ? null : value]));
 
 export const toPayload = (draft) => ({ ...blanksToNull(draft), rounds: draft.rounds.map(blanksToNull) });

@@ -9,3 +9,5 @@ export const STATUS_COLOURS = {
 };
 
 export const ACTIVE_STATUSES = ["Call received", "In process", "Awaiting response"];
+
+export const STATUSES = Object.keys(STATUS_COLOURS);

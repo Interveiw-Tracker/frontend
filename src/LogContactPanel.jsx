@@ -3,10 +3,8 @@ import { CHANNELS, SOURCES, WORK_MODES } from "./choices.js";
 import { newCompany, newRound, toPayload } from "./drafts.js";
 import { Field, Select } from "./fields.jsx";
 import RoundFields from "./RoundFields.jsx";
-import { STATUS_COLOURS } from "./statuses.js";
+import { STATUSES } from "./statuses.js";
 import Toast from "./Toast.jsx";
-
-const STATUSES = Object.keys(STATUS_COLOURS);
 
 // Mounted only while open, so closing it discards everything typed.
 export default function LogContactPanel({ onSave, onClose, toast }) {
