@@ -1,4 +1,4 @@
-import { formatDate, formatSalary, tentativeDate } from "./format.js";
+import { formatDate, formatSalary, formatTentativeDate } from "./format.js";
 
 const STATUS_COLOURS = {
   "Call received": "#1d8fd1",
@@ -40,7 +40,7 @@ export default function CompanyTable({ companies }) {
             <td>{formatSalary(company.salary_discussed)}</td>
             <td>{company.location}</td>
             <td>{formatDate(company.contacted_on)}</td>
-            <td>{tentativeDate(company)}</td>
+            <td>{formatTentativeDate(company)}</td>
           </tr>
         ))}
       </tbody>

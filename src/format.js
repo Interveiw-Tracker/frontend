@@ -6,7 +6,7 @@ export const formatDate = (value) =>
 export const formatSalary = (value) =>
   value ? (isNaN(value) ? value : `${value} LPA`) : "–";
 
-export const tentativeDate = (company) =>
+export const formatTentativeDate = (company) =>
   company.tentative_date
     ? formatDate(company.tentative_date)
     : company.will_get_back
