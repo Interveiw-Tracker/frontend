@@ -17,6 +17,11 @@ export const createCompany = async (company) =>
 
 export const updateCompany = (id, changes) => request(`/api/companies/${id}`, json("PATCH", changes));
 
+export const fetchCompany = async (id) => (await request(`/api/companies/${id}`)).json();
+
+export const scheduleInterview = async (companyId, round) =>
+  (await request(`/api/companies/${companyId}/rounds`, json("POST", round))).json();
+
 export const updateRound = (id, changes) => request(`/api/rounds/${id}`, json("PATCH", changes));
 
 export const deleteCompany = (id) => request(`/api/companies/${id}`, { method: "DELETE" });

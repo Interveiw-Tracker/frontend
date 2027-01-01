@@ -32,7 +32,7 @@ function Box({ title, children }) {
   );
 }
 
-export default function CompanyPage({ company, editor }) {
+export default function CompanyPage({ company, editor, onSchedule }) {
   const [armed, setArmed] = useState(false);
 
   const field = (key, label, extra) => (
@@ -63,8 +63,7 @@ export default function CompanyPage({ company, editor }) {
         <a href="#companies">← All companies</a>
         <div className="actions">
           <span className="mute">Edit any field. Changes save as you type.</span>
-          {/* Enabled by ticket 05. */}
-          <button className="btn primary" type="button" disabled>Schedule interview</button>
+          <button className="btn primary" type="button" onClick={onSchedule}>Schedule interview</button>
         </div>
       </div>
       <div className="card">

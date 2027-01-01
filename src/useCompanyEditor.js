@@ -49,6 +49,8 @@ export function useCompanyEditor({ setCompanies, showToast }) {
     },
     finishCompanyField: (id, field) => finish(`company-${id}`, field),
     finishRoundField: (roundId, field) => finish(`round-${roundId}`, field),
+    // Sends a waiting edit first, so it cannot overwrite what the server changes next.
+    settle: (id) => saver.flush(`company-${id}`),
     async remove(company) {
       const keys = [`company-${company.id}`, ...company.rounds.map((round) => `round-${round.id}`)];
       await Promise.all(keys.map(saver.hold));
