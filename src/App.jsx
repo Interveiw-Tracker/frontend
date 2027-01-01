@@ -60,8 +60,12 @@ export default function App() {
     if (saved.status === "Offer") confetti();
   };
 
-  const saveInterview = async ({ id, name }, round) => {
-    await editor.settle(id);
+  const saveInterview = async ({ id, name, ...before }, round) => {
+    // An edit still waiting would be sent later and undo the status change, so it must be saved first.
+    if (!(await editor.settle(id))) {
+      showToast("Could not save");
+      return;
+    }
     let scheduled;
     try {
       scheduled = await scheduleInterview(id, round);
@@ -76,7 +80,15 @@ export default function App() {
       const { status, will_get_back } = await fetchCompany(id);
       setCompanies((companies) =>
         companies.map((company) =>
-          company.id === id ? { ...company, status, will_get_back, rounds: [...company.rounds, scheduled] } : company,
+          company.id === id
+            ? {
+                ...company,
+                // Keep anything the user changed while waiting for this answer.
+                status: company.status === before.status ? status : company.status,
+                will_get_back: company.will_get_back === before.will_get_back ? will_get_back : company.will_get_back,
+                rounds: [...company.rounds, scheduled],
+              }
+            : company,
         ),
       );
     } catch {
