@@ -1,9 +1,20 @@
 import { useCallback, useEffect, useState } from "react";
-import { fetchCompanies } from "./api.js";
-import CompanyTable from "./CompanyTable.jsx";
+import { fetchCompanies, removeSamples } from "./api.js";
+import CompaniesView from "./CompaniesView.jsx";
+import Header from "./Header.jsx";
+import { usePage, useSidebar, useTheme, useToast } from "./hooks.js";
+import Sidebar from "./Sidebar.jsx";
+
+const TITLES = { overview: "Overview", calendar: "Calendar", companies: "Companies" };
 
 export default function App() {
+  const page = usePage();
+  const [light, toggleTheme] = useTheme();
+  const sidebar = useSidebar();
+  const [toast, showToast] = useToast();
   const [state, setState] = useState({ status: "loading", companies: [] });
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState("");
 
   const load = useCallback(async () => {
     setState({ status: "loading", companies: [] });
@@ -18,19 +29,57 @@ export default function App() {
     load();
   }, [load]);
 
+  const handleRemoveSamples = async () => {
+    try {
+      await removeSamples();
+    } catch {
+      showToast("Could not save");
+      return;
+    }
+    setState((current) => ({ ...current, companies: current.companies.filter((company) => !company.is_sample) }));
+  };
+
   return (
-    <main>
-      <h1>Companies</h1>
-      <div className="card scroll">
-        {state.status === "loading" && <p className="mute padded" role="status">Loading…</p>}
-        {state.status === "error" && (
-          <div className="padded" role="alert">
-            <p>Could not load your companies.</p>
-            <button className="btn" type="button" onClick={load}>Retry</button>
+    <>
+      <div id="toast" role="status" className={toast.visible ? "show" : ""}>{toast.message}</div>
+      <div className={sidebar.className}>
+        <Sidebar page={page} onNavigate={sidebar.close} />
+        <div id="scrim" onClick={sidebar.close} />
+        <main>
+          <Header
+            title={TITLES[page]}
+            light={light}
+            onToggleTheme={toggleTheme}
+            menuExpanded={sidebar.expanded}
+            onToggleMenu={sidebar.toggle}
+          />
+          <p className="note">
+            Companies shown at first are made-up samples.{" "}
+            <button className="link" type="button" onClick={handleRemoveSamples}>Remove samples</button>
+          </p>
+          <div key={page} className="pop">
+            {state.status === "loading" && <p className="card mute padded" role="status">Loading…</p>}
+            {state.status === "error" && (
+              <div className="card padded" role="alert">
+                <p>Could not load your companies.</p>
+                <button className="btn" type="button" onClick={load}>Retry</button>
+              </div>
+            )}
+            {state.status === "ready" && page === "companies" && (
+              <CompaniesView
+                companies={state.companies}
+                search={search}
+                onSearch={setSearch}
+                filter={filter}
+                onFilter={setFilter}
+              />
+            )}
+            {state.status === "ready" && page !== "companies" && (
+              <p className="mute">{TITLES[page]} is not built yet.</p>
+            )}
           </div>
-        )}
-        {state.status === "ready" && <CompanyTable companies={state.companies} />}
+        </main>
       </div>
-    </main>
+    </>
   );
 }
