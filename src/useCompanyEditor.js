@@ -21,7 +21,8 @@ export function useCompanyEditor({ setCompanies, showToast }) {
 
   // "Saved" is announced once, when the user has finished with the field.
   const finish = async (key, field) => {
-    if (!edited.current.delete(`${key}.${field}`)) return;
+    // A field whose save failed is tried again when the user leaves it.
+    if (!edited.current.delete(`${key}.${field}`) && !saver.isWaiting(key, field)) return;
     showToast((await saver.finish(key, field)) ? "Saved" : "Could not save");
   };
 
@@ -49,16 +50,16 @@ export function useCompanyEditor({ setCompanies, showToast }) {
     finishCompanyField: (id, field) => finish(`company-${id}`, field),
     finishRoundField: (roundId, field) => finish(`round-${roundId}`, field),
     async remove(company) {
-      await Promise.all([
-        saver.discard(`company-${company.id}`),
-        ...company.rounds.map((round) => saver.discard(`round-${round.id}`)),
-      ]);
+      const keys = [`company-${company.id}`, ...company.rounds.map((round) => `round-${round.id}`)];
+      await Promise.all(keys.map(saver.hold));
       try {
         await deleteCompany(company.id);
       } catch {
         showToast("Could not save");
+        await Promise.all(keys.map(saver.release));
         return;
       }
+      keys.forEach(saver.forget);
       setCompanies((companies) => companies.filter((other) => other.id !== company.id));
       window.location.hash = "companies";
     },

@@ -3,7 +3,7 @@ export function createSaver({ delay = 400, onError }) {
   const records = new Map();
 
   const recordFor = (key, send) => {
-    if (!records.has(key)) records.set(key, { pending: new Map(), failed: new Set(), timer: null, running: null });
+    if (!records.has(key)) records.set(key, { pending: new Map(), failed: new Set(), timer: null, running: null, held: false });
     const record = records.get(key);
     if (send) record.send = send;
     return record;
@@ -11,7 +11,7 @@ export function createSaver({ delay = 400, onError }) {
 
   const drain = async (record) => {
     let saved = true;
-    while (record.pending.size) {
+    while (record.pending.size && !record.held) {
       const [field, value] = record.pending.entries().next().value;
       record.pending.delete(field);
       try {
@@ -53,13 +53,23 @@ export function createSaver({ delay = 400, onError }) {
       const record = records.get(key);
       return !record || !(record.failed.has(field) || record.pending.has(field));
     },
-    // For a record about to be deleted: forget what is waiting and let the request in flight finish.
-    async discard(key) {
+    isWaiting: (key, field) => Boolean(records.get(key)?.pending.has(field)),
+    // For a record about to be deleted: stop sending, but keep what is waiting in case the deletion fails.
+    async hold(key) {
       const record = records.get(key);
       if (!record) return;
+      record.held = true;
       clearTimeout(record.timer);
-      record.pending.clear();
       await record.running;
+    },
+    async release(key) {
+      const record = records.get(key);
+      if (!record) return;
+      record.held = false;
+      await flush(key);
+    },
+    forget(key) {
+      clearTimeout(records.get(key)?.timer);
       records.delete(key);
     },
     unsaved: () => [...records.values()].some((record) => record.pending.size || record.running),

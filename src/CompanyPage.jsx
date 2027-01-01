@@ -1,9 +1,7 @@
 import { useState } from "react";
 import { CHANNELS, RESULTS, ROUND_TYPES, SOURCES, WORK_MODES } from "./choices.js";
 import EditableField from "./EditableField.jsx";
-import { STATUS_COLOURS } from "./statuses.js";
-
-const STATUSES = Object.keys(STATUS_COLOURS);
+import { STATUSES } from "./statuses.js";
 
 // The name cannot be blank, so a blank is never saved and is undone on leaving the field.
 function NameField({ company, editor }) {
