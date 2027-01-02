@@ -4,7 +4,7 @@ import { newCompany, newRound, toPayload } from "./drafts.js";
 import { Field, Select } from "./fields.jsx";
 import { appendText, JD_FILE_TYPES, readJobDescription } from "./readJobDescription.js";
 import RoundFields from "./RoundFields.jsx";
-import { STATUSES } from "./statuses.js";
+import { followChannel, STATUSES } from "./statuses.js";
 import Panel from "./Panel.jsx";
 
 export default function LogContactPanel({ onSave, onClose, toast }) {
@@ -69,7 +69,14 @@ export default function LogContactPanel({ onSave, onClose, toast }) {
               />
             </div>
             <Field label="Recruiter name" {...bind("recruiter_name")} />
-            <Select label="Contacted via" options={CHANNELS} {...bind("contacted_via")} />
+            <Select
+              label="Contacted via"
+              options={CHANNELS}
+              {...bind("contacted_via")}
+              onChange={(channel) =>
+                setDraft((current) => ({ ...current, contacted_via: channel, status: followChannel(current.status, channel) }))
+              }
+            />
             <Field label="Phone number" type="tel" {...bind("phone")} />
             <Field label="Email or LinkedIn profile" full {...bind("email")} />
             <Field label="Salary discussed (e.g. 12-14 LPA)" {...bind("salary_discussed")} />
@@ -113,6 +120,7 @@ export default function LogContactPanel({ onSave, onClose, toast }) {
               number={index + 1}
               round={round}
               onChange={(key, value) => setRound(index, key, value)}
+              onRemove={() => set("rounds", draft.rounds.filter((_, i) => i !== index))}
             />
           ))}
           <p>

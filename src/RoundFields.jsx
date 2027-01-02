@@ -1,7 +1,7 @@
 import { RESULTS, ROUND_TYPES } from "./choices.js";
 import { Field, Select } from "./fields.jsx";
 
-export default function RoundFields({ number, round, onChange }) {
+export default function RoundFields({ number, round, onChange, onRemove }) {
   const bind = (key) => ({ id: `r${number}-${key}`, value: round[key], onChange: (value) => onChange(key, value) });
   return (
     <fieldset>
@@ -17,6 +17,9 @@ export default function RoundFields({ number, round, onChange }) {
         <Field label="Feedback" type="area" rows={2} full {...bind("feedback")} />
         <Field label="Topics to revise" type="area" rows={2} full {...bind("topics_to_revise")} />
       </div>
+      <p>
+        <button type="button" className="btn" onClick={onRemove}>Remove round {number}</button>
+      </p>
     </fieldset>
   );
 }

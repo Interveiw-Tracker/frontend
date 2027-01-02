@@ -1,5 +1,6 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
+import "./dropdowns.js";
 import "./styles.css";
 import { storedLight } from "./theme.js";
 

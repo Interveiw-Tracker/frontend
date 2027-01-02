@@ -1,3 +1,11 @@
+import { STATUS_COLOURS } from "./statuses.js";
+
+// A status option is given its colour, for the dot beside it in the open list.
+export const Options = ({ options }) =>
+  options.map((option) => (
+    <option key={option} style={STATUS_COLOURS[option] && { "--c": STATUS_COLOURS[option] }}>{option}</option>
+  ));
+
 // Labelled inputs in the reference design's form layout.
 export function Field({ id, label, value, onChange, type = "text", full, rows, ...rest }) {
   const Control = type === "area" ? "textarea" : "input";
@@ -21,7 +29,7 @@ export function Select({ id, label, value, onChange, options }) {
     <div>
       <label htmlFor={id}>{label}</label>
       <select id={id} value={value} onChange={(event) => onChange(event.target.value)}>
-        {options.map((option) => <option key={option}>{option}</option>)}
+        <Options options={options} />
       </select>
     </div>
   );
