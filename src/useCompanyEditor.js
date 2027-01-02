@@ -41,7 +41,27 @@ export function useCompanyEditor({ setCompanies, findCompany, showToast }) {
     if (field === "status" && value === "Offer") confetti();
   };
 
+  // Unlike a typed edit, a move only shows once it is saved, so a failed one leaves the Company where it was.
+  const move = async (company, status) => {
+    const { id, name } = company;
+    const key = `company-${id}`;
+    // Moving back while an earlier move is still being saved is a change, though the card has not moved yet.
+    if (company.status === status && !saver.isBusy(key)) return;
+    const moved = await saver.exclusive(key, async () => {
+      await updateCompany(id, { status });
+      // A status chosen while this was being saved is newer, and is sent next.
+      if (!saver.isWaiting(key, "status")) patchCompany(id, (current) => ({ ...current, status }));
+    });
+    if (!moved) {
+      showToast("Could not save");
+      return;
+    }
+    showToast(`${name} moved to ${status}`);
+    if (status === "Offer") confetti();
+  };
+
   return {
+    move,
     setCompanyField,
     // The text goes to the Company the file was picked for, even if the user has since left its page.
     async addJobDescriptionFile(id, file) {

@@ -6,6 +6,7 @@ import { useCompanyEditor } from "./useCompanyEditor.js";
 import { confetti } from "./confetti.js";
 import Header from "./Header.jsx";
 import LogContactPanel from "./LogContactPanel.jsx";
+import Overview from "./Overview.jsx";
 import { PAGES } from "./pages.js";
 import { useRoute, useSidebar, useTheme, useToast } from "./hooks.js";
 import Sidebar from "./Sidebar.jsx";
@@ -48,6 +49,20 @@ export default function App() {
   const editor = useCompanyEditor({ setCompanies, findCompany, showToast });
   // An unknown id falls back to the list, as in the design.
   const company = state.companies.find((candidate) => candidate.id === companyId);
+
+  const openCountCard = (card) => {
+    if (!card.page) {
+      setFilter(card.filter);
+      setSearch("");
+    }
+    window.location.hash = card.page ?? "companies";
+  };
+
+  const moveCompany = (id, status) => {
+    const moved = findCompany(id);
+    // Something other than a card may be dropped on a column.
+    if (moved) editor.move(moved, status);
+  };
 
   const saveContact = async (company) => {
     let saved;
@@ -151,7 +166,10 @@ export default function App() {
                 onFilter={setFilter}
               />
             )}
-            {state.status === "ready" && page !== "companies" && (
+            {state.status === "ready" && page === "overview" && !company && (
+              <Overview companies={state.companies} onOpen={openCountCard} onMove={moveCompany} />
+            )}
+            {state.status === "ready" && page === "calendar" && (
               <p className="mute">{PAGES[page]} is not built yet.</p>
             )}
           </div>

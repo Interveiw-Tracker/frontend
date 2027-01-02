@@ -67,6 +67,26 @@ export function useSidebar() {
   return { className, expanded: narrow ? open : !hidden, toggle, close };
 }
 
+// Runs from 0 to 1 once, so that numbers can count up. Stays at 1 when motion is reduced.
+export function useCountUp(duration = 600) {
+  const [progress, setProgress] = useState(() => (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 0));
+  useEffect(() => {
+    if (progress === 1) return;
+    let frame;
+    let start;
+    const step = (now) => {
+      start ??= now;
+      const next = Math.min(1, (now - start) / duration);
+      setProgress(next);
+      if (next < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+    // Runs once, on entry. Later changes to a count show at once.
+  }, []);
+  return progress;
+}
+
 export function useToast() {
   const [toast, setToast] = useState({ message: "", visible: false });
   const timer = useRef();

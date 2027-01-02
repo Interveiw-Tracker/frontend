@@ -1,4 +1,4 @@
-const today = () => new Date().toLocaleDateString("en-CA");
+export const today = () => new Date().toLocaleDateString("en-CA");
 
 export const newCompany = () => ({
   name: "", recruiter_name: "", contacted_via: "Phone call", phone: "", email: "", salary_discussed: "",
