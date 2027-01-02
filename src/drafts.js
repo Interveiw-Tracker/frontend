@@ -12,7 +12,7 @@ export const newRound = () => ({
   venue: "", questions_asked: "", feedback: "", topics_to_revise: "",
 });
 
-const NULLABLE = ["contacted_on", "tentative_date", "current_ctc", "expected_ctc", "offered_ctc", "round_date", "round_time"];
+const NULLABLE = ["contacted_on", "tentative_date", "current_ctc", "expected_ctc", "offered_ctc", "round_date", "round_time", "experience_years"];
 
 // Empty date and number inputs are "no value" to the API.
 export const blanksToNull = (record) =>
