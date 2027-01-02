@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { createCompany, fetchCompanies } from "./api.js";
+import { createCompany, fetchCompanies, fetchCompany, scheduleInterview } from "./api.js";
 import CompaniesView from "./CompaniesView.jsx";
 import CompanyPage from "./CompanyPage.jsx";
 import { useCompanyEditor } from "./useCompanyEditor.js";
@@ -9,6 +9,7 @@ import LogContactPanel from "./LogContactPanel.jsx";
 import { PAGES } from "./pages.js";
 import { useRoute, useSidebar, useTheme, useToast } from "./hooks.js";
 import Sidebar from "./Sidebar.jsx";
+import SchedulePanel from "./SchedulePanel.jsx";
 import Toast from "./Toast.jsx";
 
 export default function App() {
@@ -18,7 +19,9 @@ export default function App() {
   const [state, setState] = useState({ status: "loading", companies: [] });
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("");
-  const [logging, setLogging] = useState(false);
+  // The open panel, if any: { kind: "log" } or { kind: "schedule", companyId }.
+  const [panel, setPanel] = useState(null);
+  const closePanel = () => setPanel(null);
   const [toast, showToast] = useToast();
 
   const load = useCallback(async () => {
@@ -52,16 +55,61 @@ export default function App() {
     }
     // Newest first, as the API lists them.
     setState((current) => ({ ...current, companies: [saved, ...current.companies] }));
-    setLogging(false);
+    closePanel();
     showToast(`${saved.name} saved`);
     if (saved.status === "Offer") confetti();
+  };
+
+  const saveInterview = async ({ id, name, ...before }, round) => {
+    // An edit still waiting would be sent later and undo the status change, so it must be saved first.
+    if (!(await editor.settle(id))) {
+      showToast("Could not save");
+      return;
+    }
+    let scheduled;
+    try {
+      scheduled = await scheduleInterview(id, round);
+    } catch {
+      showToast("Could not save");
+      return;
+    }
+    closePanel();
+    showToast(`Interview scheduled with ${name}`);
+    try {
+      // The server decides the new status, so ask for it. Typed fields are left as they are.
+      const { status, will_get_back } = await fetchCompany(id);
+      setCompanies((companies) =>
+        companies.map((company) =>
+          company.id === id
+            ? {
+                ...company,
+                // Keep anything the user changed while waiting for this answer.
+                status: company.status === before.status ? status : company.status,
+                will_get_back: company.will_get_back === before.will_get_back ? will_get_back : company.will_get_back,
+                rounds: [...company.rounds, scheduled],
+              }
+            : company,
+        ),
+      );
+    } catch {
+      load(); // The round is saved, so show the error and retry state rather than "Could not save".
+    }
   };
 
   return (
     <>
       {/* Stays mounted so that it can slide in as the panel closes. */}
-      <Toast message={toast.message} visible={toast.visible && !logging} />
-      {logging && <LogContactPanel onSave={saveContact} onClose={() => setLogging(false)} toast={toast} />}
+      <Toast message={toast.message} visible={toast.visible && !panel} />
+      {panel?.kind === "log" && <LogContactPanel onSave={saveContact} onClose={closePanel} toast={toast} />}
+      {panel?.kind === "schedule" && (
+        <SchedulePanel
+          companies={state.companies}
+          companyId={panel.companyId}
+          onSave={saveInterview}
+          onClose={closePanel}
+          toast={toast}
+        />
+      )}
       <div className={sidebar.className}>
         <Sidebar page={page} onNavigate={sidebar.close} />
         <div id="scrim" onClick={sidebar.close} />
@@ -73,8 +121,9 @@ export default function App() {
             onToggleTheme={toggleTheme}
             menuExpanded={sidebar.expanded}
             onToggleMenu={sidebar.toggle}
-            canLog={state.status === "ready"}
-            onLog={() => setLogging(true)}
+            ready={state.status === "ready"}
+            onLog={() => setPanel({ kind: "log" })}
+            onSchedule={() => setPanel({ kind: "schedule" })}
           />
           <div key={company ? company.id : page} id="view" className="pop">
             {state.status === "loading" && <p className="card mute padded" role="status">Loading…</p>}
@@ -84,7 +133,11 @@ export default function App() {
                 <button className="btn" type="button" onClick={load}>Retry</button>
               </div>
             )}
-            {company && <CompanyPage company={company} editor={editor} />}
+            {company && <CompanyPage
+                company={company}
+                editor={editor}
+                onSchedule={() => setPanel({ kind: "schedule", companyId: company.id })}
+              />}
             {state.status === "ready" && page === "companies" && !company && (
               <CompaniesView
                 companies={state.companies}

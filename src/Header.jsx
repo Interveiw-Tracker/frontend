@@ -1,4 +1,4 @@
-export default function Header({ title, light, onToggleTheme, menuExpanded, onToggleMenu, showActions, canLog, onLog }) {
+export default function Header({ title, light, onToggleTheme, menuExpanded, onToggleMenu, showActions, ready, onLog, onSchedule }) {
   return (
     <header>
       <div className="tl">
@@ -22,9 +22,8 @@ export default function Header({ title, light, onToggleTheme, menuExpanded, onTo
         </button>
         {showActions && (
           <>
-            {/* Enabled by ticket 05. */}
-            <button className="btn" type="button" disabled>Schedule interview</button>
-            <button className="btn primary" type="button" disabled={!canLog} onClick={onLog}>
+            <button className="btn" type="button" disabled={!ready} onClick={onSchedule}>Schedule interview</button>
+            <button className="btn primary" type="button" disabled={!ready} onClick={onLog}>
               Log a recruiter contact
             </button>
           </>

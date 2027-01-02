@@ -47,6 +47,7 @@ export function createSaver({ delay = 400, onError }) {
         if (!(await flush(key))) onError();
       }, delay);
     },
+    flush,
     // Sends what is waiting and reports whether this field is now saved.
     async finish(key, field) {
       await flush(key);
