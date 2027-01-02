@@ -1,4 +1,6 @@
-export default function Header({ title, light, onToggleTheme, menuExpanded, onToggleMenu, showActions, ready, onLog, onSchedule }) {
+import UserMenu from "./UserMenu.jsx";
+
+export default function Header({ title, user, onLogOut, light, onToggleTheme, menuExpanded, onToggleMenu, showActions, ready, onLog, onSchedule }) {
   return (
     <header>
       <div className="tl">
@@ -28,6 +30,7 @@ export default function Header({ title, light, onToggleTheme, menuExpanded, onTo
             </button>
           </>
         )}
+        <UserMenu user={user} onLogOut={onLogOut} />
       </div>
     </header>
   );

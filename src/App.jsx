@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createCompany, fetchCompanies, fetchCompany, scheduleInterview } from "./api.js";
+import { createCompany, fetchCompanies, fetchCompany, fetchMe, logOut, scheduleInterview } from "./api.js";
 import Calendar from "./Calendar.jsx";
 import CompaniesView from "./CompaniesView.jsx";
 import CompanyPage from "./CompanyPage.jsx";
@@ -27,8 +27,11 @@ export default function App() {
   const [panel, setPanel] = useState(null);
   const closePanel = () => setPanel(null);
   const [toast, showToast] = useToast();
+  const [user, setUser] = useState(null);
 
   const load = useCallback(async () => {
+    // The name in the corner. Without it the menu reads "Account", and Retry asks again.
+    fetchMe().then(setUser, () => {});
     setState({ status: "loading", companies: [] });
     try {
       setState({ status: "ready", companies: await fetchCompanies() });
@@ -139,6 +142,8 @@ export default function App() {
         <main>
           <Header
             title={company ? company.name : PAGES[page]}
+            user={user}
+            onLogOut={logOut}
             showActions={!company}
             light={light}
             onToggleTheme={toggleTheme}
