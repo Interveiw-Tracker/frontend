@@ -91,7 +91,7 @@ input,select,textarea{background:var(--bg);border-radius:10px}input[type=checkbo
 .ev.maybe{background:transparent;color:var(--ink);border:1px dashed var(--acc)}.ev.done{background:var(--line);color:var(--ink)}.ev:hover{filter:brightness(1.12)}
 .dhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.dhead a,.text a{color:var(--acc)}
 #view>.card,#view>.two{margin-top:12px}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:12px 0 0}dt{font-size:12px;color:var(--mute)}dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
-.text{white-space:pre-wrap;overflow-wrap:anywhere}.round{border-top:1px solid var(--line);padding:12px 0;margin-top:10px}
+.text{white-space:pre-wrap;overflow-wrap:anywhere}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:8px}.fields .wide{grid-column:1/-1}
 .x{position:sticky;top:0;float:right;z-index:2;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:16px}.x:hover{border-color:var(--acc)}
 /* dashboard shell: fixed sidebar, compact content */
@@ -114,3 +114,39 @@ main{max-width:none;margin:0;width:100%;padding:20px 24px 40px}h1{font-size:28px
 /* The design spaced the header with its sample note, which this app does not have. */
 main>header{margin-bottom:18px}
 .padded{padding:16px;margin:0}.btn:disabled,.btn.primary:disabled:hover{opacity:.5;cursor:default;transform:none;box-shadow:none}
+/* Dropdowns. The open list is themed where the browser allows it (Chrome, Edge); others keep their own. */
+@supports (appearance:base-select){
+select,::picker(select){appearance:base-select}
+select{min-height:0;align-items:center;justify-content:space-between;gap:8px;white-space:nowrap;overflow:hidden;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+select:hover{border-color:color-mix(in srgb,var(--acc) 55%,var(--line));background:var(--bg)}
+select:open{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+select::picker-icon{content:"";flex:none;width:7px;height:7px;margin-right:3px;border:solid var(--mute);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+select:open::picker-icon{transform:translateY(2px) rotate(225deg);border-color:var(--acc)}
+::picker(select){position-area:block-end span-inline-start;position-try-order:normal;position-try-fallbacks:none;margin:6px var(--tip,12px) 6px 0;padding:6px;min-width:max(calc(anchor-size(width) - var(--tip,12px)),190px);max-height:min(320px,100%);overflow-y:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px #0006;opacity:0;transform:translateY(-6px);transition:opacity .16s,transform .16s,overlay .16s allow-discrete,display .16s allow-discrete}
+select:open::picker(select){opacity:1;transform:none}
+@starting-style{select:open::picker(select){opacity:0;transform:translateY(-6px)}}
+option{display:flex;align-items:center;gap:10px;min-height:0;padding:8px 10px;border-radius:8px;outline-offset:-2px;font-size:14px;white-space:nowrap;cursor:pointer}
+option:hover,option:focus{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+option:checked{background:color-mix(in srgb,var(--acc) 16%,transparent);font-weight:600}
+option::checkmark{content:"✓";order:1;margin-left:auto;padding-left:10px;color:var(--acc)}
+/* The list only opens downwards, so there has to be room to scroll it into view. Not for the centred popup:
+   the space would change its height, and its list can reach past its edge. */
+main:not(:has(dialog)):has(select:open),dialog:not(.modal):has(select:open) form{padding-bottom:340px}
+/* The list ends where the arrow does; the small dropdowns on cards have less padding. */
+.tile select::picker(select){--tip:8px}
+/* Statuses and results carry their colour. */
+option[style]::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--c)}
+}
+/* Interview timeline on the company page: the rounds from left to right, a dot in the colour of each result on a line. */
+.thead{display:flex;align-items:center;gap:10px}
+.add{display:grid;place-items:center;width:30px;height:30px;flex:none;padding:0;border:0;border-radius:50%;background:var(--acc);color:var(--on);font-size:20px;line-height:1;cursor:pointer;transition:transform .15s}.add:hover{transform:scale(1.12)}
+.timeline{display:flex;list-style:none;margin:14px 0 0;padding:0 0 4px;overflow-x:auto}
+.timeline li{position:relative;flex:1 0 200px;max-width:280px;padding:22px 16px 0 0}
+.timeline li::before{content:"";position:absolute;left:8px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--c)}
+.timeline li:not(:last-child)::after{content:"";position:absolute;left:26px;right:-2px;top:7px;height:2px;background:var(--line)}
+.timeline button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;height:100%;padding:8px;text-align:left;background:none;border:1px solid transparent;border-radius:10px;cursor:pointer;overflow-wrap:anywhere}
+.timeline button:hover{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,transparent)}
+.notes{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;white-space:pre-wrap}
+/* A centred popup, unlike the slide-in panels. */
+dialog.modal{margin:auto;height:fit-content;max-height:92vh;width:min(640px,calc(100% - 24px));border:1px solid var(--line);border-radius:16px}
+dialog.modal[open]{animation:pop .2s ease-out}.modal .actions{margin-top:16px}

@@ -1,14 +1,14 @@
 // What the Overview works out from the Companies.
 import { today } from "./drafts.js";
 import { formatDate } from "./format.js";
-import { ACTIVE_STATUSES } from "./statuses.js";
+import { ACTIVE_STATUSES, CONTACT_STATUSES } from "./statuses.js";
 
 // `filter` is the Companies filter a card opens; the rounds card opens the calendar instead.
 export const countCards = (companies) => {
   const count = (matches) => companies.filter(matches).length;
   return [
     {
-      label: "Companies that called",
+      label: "Companies that contacted you",
       value: new Set(companies.map((company) => company.name.trim().toLowerCase())).size,
       filter: "",
     },
@@ -30,5 +30,5 @@ export const nextDate = (company) => {
 
 export const backlogOf = (companies) =>
   companies
-    .filter((company) => company.status === "Call received")
+    .filter((company) => CONTACT_STATUSES.includes(company.status))
     .sort((a, b) => (b.contacted_on ?? "").localeCompare(a.contacted_on ?? ""));

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- The sidebar's logo: a tick on a lime square. Drawn as a path, so it needs no font. -->
+  <rect width="64" height="64" rx="15" fill="#b4f500"/>
+  <path d="M15 33.5 27 45.5 50 20" fill="none" stroke="#101600" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

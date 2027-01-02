@@ -1,8 +1,11 @@
 import { useState } from "react";
-import { CHANNELS, RESULTS, ROUND_TYPES, SOURCES, WORK_MODES } from "./choices.js";
+import { CHANNELS, SOURCES, WORK_MODES } from "./choices.js";
 import EditableField from "./EditableField.jsx";
 import { JD_FILE_TYPES } from "./readJobDescription.js";
-import { STATUSES } from "./statuses.js";
+import RemoveButton from "./RemoveButton.jsx";
+import { AddRoundModal, EditRoundModal } from "./RoundModal.jsx";
+import RoundTimeline from "./RoundTimeline.jsx";
+import { followChannel, STATUSES } from "./statuses.js";
 
 // The name cannot be blank, so a blank is never saved and is undone on leaving the field.
 function NameField({ company, editor }) {
@@ -33,8 +36,11 @@ function Box({ title, children }) {
   );
 }
 
-export default function CompanyPage({ company, editor, onSchedule }) {
-  const [armed, setArmed] = useState(false);
+export default function CompanyPage({ company, editor, onAddRound, toast }) {
+  // The popup that is open, if any: "new", or the id of a round.
+  const [open, setOpen] = useState(null);
+  const opened = company.rounds.find((round) => round.id === open);
+  const close = () => setOpen(null);
 
   const field = (key, label, extra) => (
     <EditableField
@@ -46,16 +52,6 @@ export default function CompanyPage({ company, editor, onSchedule }) {
       {...extra}
     />
   );
-  const roundField = (round, key, label, extra) => (
-    <EditableField
-      id={`d-${round.id}-${key}`}
-      label={label}
-      value={round[key]}
-      onChange={(value) => editor.setRoundField(company.id, round.id, key, value)}
-      onFinish={() => editor.finishRoundField(round.id, key)}
-      {...extra}
-    />
-  );
   const ctc = (key, label) => field(key, label, { type: "number", step: "any", min: "0" });
 
   return (
@@ -64,7 +60,6 @@ export default function CompanyPage({ company, editor, onSchedule }) {
         <a href="#companies">← All companies</a>
         <div className="actions">
           <span className="mute">Edit any field. Changes save as you type.</span>
-          <button className="btn primary" type="button" onClick={onSchedule}>Schedule interview</button>
         </div>
       </div>
       <div className="card">
@@ -76,11 +71,38 @@ export default function CompanyPage({ company, editor, onSchedule }) {
           {field("work_mode", "Work mode", { options: WORK_MODES })}
         </div>
       </div>
+      <div className="card">
+        <div className="thead">
+          <h2>Interview timeline</h2>
+          <button className="add" type="button" aria-label="Add interview round" title="Add interview round" onClick={() => setOpen("new")}>
+            +
+          </button>
+        </div>
+        {company.rounds.length > 0 ? (
+          <RoundTimeline rounds={company.rounds} onOpen={setOpen} />
+        ) : (
+          <p className="mute">No interview scheduled yet.</p>
+        )}
+      </div>
+      {open === "new" && <AddRoundModal onSave={onAddRound} onClose={close} toast={toast} />}
+      {opened && (
+        <EditRoundModal companyId={company.id} round={opened} editor={editor} onClose={close} toast={toast} />
+      )}
       <div className="two">
         <Box title="Recruiter">
           <div className="fields">
             {field("recruiter_name", "Name")}
-            {field("contacted_via", "Contacted via", { options: CHANNELS })}
+            {field("contacted_via", "Contacted via", {
+              options: CHANNELS,
+              onChange: (channel) => {
+                editor.setCompanyField(company.id, "contacted_via", channel);
+                const status = followChannel(company.status, channel);
+                if (status !== company.status) {
+                  editor.setCompanyField(company.id, "status", status);
+                  editor.finishCompanyField(company.id, "status");
+                }
+              },
+            })}
             {field("phone", "Phone", { type: "tel" })}
             {field("email", "Email or profile")}
             {field("source", "Source", { options: SOURCES })}
@@ -129,29 +151,8 @@ export default function CompanyPage({ company, editor, onSchedule }) {
           {field("jd_link", "JD link", { type: "url" })}
         </div>
       </Box>
-      <Box title={`Interview rounds (${company.rounds.length})`}>
-        {company.rounds.map((round, index) => (
-          <div className="round" key={round.id}>
-            <b>Round {index + 1}</b>
-            <div className="fields">
-              {roundField(round, "round_type", "Round", { options: ROUND_TYPES })}
-              {roundField(round, "result", "Result", { options: RESULTS })}
-              {roundField(round, "round_date", "Date", { type: "date" })}
-              {roundField(round, "round_time", "Time", { type: "time" })}
-              {roundField(round, "interviewer", "Interviewer")}
-              {roundField(round, "venue", "Meeting link or venue")}
-              {roundField(round, "questions_asked", "Questions asked", { type: "area" })}
-              {roundField(round, "feedback", "Feedback", { type: "area" })}
-              {roundField(round, "topics_to_revise", "Topics to revise", { type: "area" })}
-            </div>
-          </div>
-        ))}
-        {company.rounds.length === 0 && <p className="mute">No interview scheduled yet.</p>}
-      </Box>
       <p>
-        <button className="btn" type="button" onClick={() => (armed ? editor.remove(company) : setArmed(true))}>
-          {armed ? "Press again to delete" : "Delete company"}
-        </button>
+        <RemoveButton label="Delete company" confirmLabel="Press again to delete" onRemove={() => editor.remove(company)} />
       </p>
     </>
   );

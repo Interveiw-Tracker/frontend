@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { deleteCompany, updateCompany, updateRound } from "./api.js";
+import { deleteCompany, deleteRound, updateCompany, updateRound } from "./api.js";
 import { confetti } from "./confetti.js";
 import { blanksToNull } from "./drafts.js";
 import { appendText, readJobDescription } from "./readJobDescription.js";
@@ -96,6 +96,20 @@ export function useCompanyEditor({ setCompanies, findCompany, showToast }) {
     finishRoundField: (roundId, field) => finish(`round-${roundId}`, field),
     // Sends a waiting edit first, so it cannot overwrite what the server changes next.
     settle: (id) => saver.flush(`company-${id}`),
+    async removeRound(companyId, roundId) {
+      const key = `round-${roundId}`;
+      await saver.hold(key);
+      try {
+        await deleteRound(roundId);
+      } catch {
+        showToast("Could not save");
+        await saver.release(key);
+        return;
+      }
+      saver.forget(key);
+      patchCompany(companyId, (company) => ({ ...company, rounds: company.rounds.filter((round) => round.id !== roundId) }));
+      showToast("Round removed");
+    },
     async remove(company) {
       const keys = [`company-${company.id}`, ...company.rounds.map((round) => `round-${round.id}`)];
       await Promise.all(keys.map(saver.hold));

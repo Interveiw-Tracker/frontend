@@ -3,7 +3,7 @@ export const today = () => new Date().toLocaleDateString("en-CA");
 export const newCompany = () => ({
   name: "", recruiter_name: "", contacted_via: "Phone call", phone: "", email: "", salary_discussed: "",
   location: "", contacted_on: today(), tentative_date: "", will_get_back: false, discussion_notes: "",
-  jd_text: "", role: "", status: "Call received", work_mode: "Hybrid", source: "Naukri", current_ctc: "",
+  jd_text: "", role: "", status: "Received Phone call", work_mode: "Not discussed", source: "Naukri", current_ctc: "",
   expected_ctc: "", offered_ctc: "", next_action: "", jd_link: "", rounds: [],
 });
 

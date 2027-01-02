@@ -24,4 +24,6 @@ export const scheduleInterview = async (companyId, round) =>
 
 export const updateRound = (id, changes) => request(`/api/rounds/${id}`, json("PATCH", changes));
 
+export const deleteRound = (id) => request(`/api/rounds/${id}`, { method: "DELETE" });
+
 export const deleteCompany = (id) => request(`/api/companies/${id}`, { method: "DELETE" });

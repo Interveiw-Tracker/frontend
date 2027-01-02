@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Options } from "./fields.jsx";
 
 // A field of the company page. Typed fields finish when left; choices and dates finish at once.
 export default function EditableField({ id, label, value, onChange, onFinish, type = "text", options, rows, ...rest }) {
@@ -25,7 +26,7 @@ export default function EditableField({ id, label, value, onChange, onFinish, ty
       <label htmlFor={id}>{label}</label>
       {options ? (
         <select {...props}>
-          {options.map((option) => <option key={option}>{option}</option>)}
+          <Options options={options} />
         </select>
       ) : type === "area" ? (
         <textarea rows={rows ?? 3} {...props} />

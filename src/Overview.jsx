@@ -1,11 +1,12 @@
 import { useState } from "react";
+import { Options } from "./fields.jsx";
 import { formatDate, formatSalary } from "./format.js";
 import { useCountUp } from "./hooks.js";
 import { backlogOf, countCards, nextDate } from "./overview.js";
 import Pill from "./Pill.jsx";
-import { STATUS_COLOURS, STATUSES } from "./statuses.js";
+import { CONTACT_STATUSES, STATUS_COLOURS, statusForChannel, STATUSES } from "./statuses.js";
 
-const COLUMNS = STATUSES.filter((status) => status !== "Call received");
+const COLUMNS = STATUSES.filter((status) => !CONTACT_STATUSES.includes(status));
 
 // A draggable card or Backlog row. Clicking anywhere but the status menu opens the Company.
 function Tile({ company, className, onMove, children }) {
@@ -24,7 +25,7 @@ function Tile({ company, className, onMove, children }) {
         value={company.status}
         onChange={(event) => onMove(company.id, event.target.value)}
       >
-        {STATUSES.map((status) => <option key={status}>{status}</option>)}
+        <Options options={STATUSES} />
       </select>
     </div>
   );
@@ -58,6 +59,11 @@ function DropZone({ status, className, onMove, children }) {
 export default function Overview({ companies, onOpen, onMove }) {
   const progress = useCountUp();
   const backlog = backlogOf(companies);
+  // Which status a card dropped here gets depends on its channel. One already in the Backlog keeps its own.
+  const moveToBacklog = (id) => {
+    const company = companies.find((candidate) => candidate.id === id);
+    if (company && !CONTACT_STATUSES.includes(company.status)) onMove(id, statusForChannel(company.contacted_via));
+  };
   return (
     <>
       <div className="stats">
@@ -87,9 +93,9 @@ export default function Overview({ companies, onOpen, onMove }) {
           );
         })}
       </div>
-      <DropZone status="Call received" className="col backlog" onMove={onMove}>
+      <DropZone status={CONTACT_STATUSES[0]} className="col backlog" onMove={moveToBacklog}>
         <h2>Backlog <span className="mute">{backlog.length}</span></h2>
-        <p className="mute">Recruiter calls with no next step yet. Drag one up into the pipeline, or change its status.</p>
+        <p className="mute">Recruiter contacts with no next step yet. Drag one up into the pipeline, or change its status.</p>
         <div className="blist">
           {backlog.map((company) => (
             <Tile key={company.id} company={company} className="card tile brow" onMove={onMove}>
@@ -98,11 +104,11 @@ export default function Overview({ companies, onOpen, onMove }) {
                 <div className="mute">{[company.recruiter_name, company.contacted_via].filter(Boolean).join(" · ")}</div>
               </div>
               <span>{formatSalary(company.salary_discussed)}</span>
-              <span className="mute">Called {formatDate(company.contacted_on)}</span>
+              <span className="mute">Contacted {formatDate(company.contacted_on)}</span>
               <span className="mute">{nextDate(company)}</span>
             </Tile>
           ))}
-          {backlog.length === 0 && <p className="mute">Backlog is empty. New recruiter calls appear here.</p>}
+          {backlog.length === 0 && <p className="mute">Backlog is empty. New recruiter contacts appear here.</p>}
         </div>
       </DropZone>
     </>

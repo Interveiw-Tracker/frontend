@@ -4,9 +4,9 @@ import { blanksToNull } from "./drafts.js";
 import { Field, Select } from "./fields.jsx";
 import Panel from "./Panel.jsx";
 
-export default function SchedulePanel({ companies, companyId, onSave, onClose, toast }) {
+export default function SchedulePanel({ companies, onSave, onClose, toast }) {
   const saving = useRef(false);
-  const [chosen, setChosen] = useState(companyId ?? "");
+  const [chosen, setChosen] = useState("");
   const [round, setRound] = useState({ round_type: ROUND_TYPES[0], round_date: "", round_time: "", interviewer: "", venue: "" });
   const bind = (key) => ({
     id: `p-${key}`,
