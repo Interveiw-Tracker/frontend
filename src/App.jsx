@@ -23,7 +23,7 @@ export default function App() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("");
   const [calendar, setCalendar] = useState(() => ({ view: "month", day: today() }));
-  // The open panel, if any: { kind: "log" } or { kind: "schedule", companyId }.
+  // The open panel, if any: { kind: "log" } or { kind: "schedule" }.
   const [panel, setPanel] = useState(null);
   const closePanel = () => setPanel(null);
   const [toast, showToast] = useToast();
@@ -82,21 +82,22 @@ export default function App() {
     if (saved.status === "Offer") confetti();
   };
 
-  const saveInterview = async ({ id, name, ...before }, round) => {
+  // Says whether the round was saved.
+  const saveInterview = async ({ id, name, ...before }, round, message = `Interview scheduled with ${name}`) => {
     // An edit still waiting would be sent later and undo the status change, so it must be saved first.
     if (!(await editor.settle(id))) {
       showToast("Could not save");
-      return;
+      return false;
     }
     let scheduled;
     try {
       scheduled = await scheduleInterview(id, round);
     } catch {
       showToast("Could not save");
-      return;
+      return false;
     }
     closePanel();
-    showToast(`Interview scheduled with ${name}`);
+    showToast(message);
     try {
       // The server decides the new status, so ask for it. Typed fields are left as they are.
       const { status, will_get_back } = await fetchCompany(id);
@@ -116,6 +117,7 @@ export default function App() {
     } catch {
       load(); // The round is saved, so show the error and retry state rather than "Could not save".
     }
+    return true;
   };
 
   return (
@@ -126,7 +128,6 @@ export default function App() {
       {panel?.kind === "schedule" && (
         <SchedulePanel
           companies={state.companies}
-          companyId={panel.companyId}
           onSave={saveInterview}
           onClose={closePanel}
           toast={toast}
@@ -158,7 +159,8 @@ export default function App() {
             {company && <CompanyPage
                 company={company}
                 editor={editor}
-                onSchedule={() => setPanel({ kind: "schedule", companyId: company.id })}
+                onAddRound={(round) => saveInterview(company, round, "Round added")}
+                toast={toast}
               />}
             {state.status === "ready" && page === "companies" && !company && (
               <CompaniesView

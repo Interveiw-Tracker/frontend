@@ -9,4 +9,5 @@ export const ROUND_TYPES = [
   "Managerial",
   "HR final",
 ];
-export const RESULTS = ["Scheduled", "Awaiting result", "Cleared", "Not cleared"];
+export const RESULT_COLOURS = { Scheduled: "#1d8fd1", Positive: "#16884a", Hold: "#e8750a", Negative: "#c8362f" };
+export const RESULTS = Object.keys(RESULT_COLOURS);

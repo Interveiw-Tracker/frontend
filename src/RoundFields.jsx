@@ -8,13 +8,13 @@ export default function RoundFields({ number, round, onChange, onRemove }) {
       <legend>Round {number}</legend>
       <div className="grid">
         <Select label="Round" options={ROUND_TYPES} {...bind("round_type")} />
-        <Select label="Result" options={RESULTS} {...bind("result")} />
+        <Select label="Feedback" options={RESULTS} {...bind("result")} />
         <Field label="Date" type="date" {...bind("round_date")} />
         <Field label="Time" type="time" {...bind("round_time")} />
         <Field label="Interviewer" {...bind("interviewer")} />
         <Field label="Meeting link or venue" {...bind("venue")} />
         <Field label="Questions asked" type="area" rows={2} full {...bind("questions_asked")} />
-        <Field label="Feedback" type="area" rows={2} full {...bind("feedback")} />
+        <Field label="Notes" type="area" rows={2} full {...bind("feedback")} />
         <Field label="Topics to revise" type="area" rows={2} full {...bind("topics_to_revise")} />
       </div>
       <p>

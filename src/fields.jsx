@@ -1,9 +1,12 @@
+import { RESULT_COLOURS } from "./choices.js";
 import { STATUS_COLOURS } from "./statuses.js";
 
-// A status option is given its colour, for the dot beside it in the open list.
+const COLOURS = { ...STATUS_COLOURS, ...RESULT_COLOURS };
+
+// A status or result option is given its colour, for the dot beside it in the open list.
 export const Options = ({ options }) =>
   options.map((option) => (
-    <option key={option} style={STATUS_COLOURS[option] && { "--c": STATUS_COLOURS[option] }}>{option}</option>
+    <option key={option} style={COLOURS[option] && { "--c": COLOURS[option] }}>{option}</option>
   ));
 
 // Labelled inputs in the reference design's form layout.

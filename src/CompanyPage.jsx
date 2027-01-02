@@ -1,7 +1,10 @@
 import { useState } from "react";
-import { CHANNELS, RESULTS, ROUND_TYPES, SOURCES, WORK_MODES } from "./choices.js";
+import { CHANNELS, SOURCES, WORK_MODES } from "./choices.js";
 import EditableField from "./EditableField.jsx";
 import { JD_FILE_TYPES } from "./readJobDescription.js";
+import RemoveButton from "./RemoveButton.jsx";
+import { AddRoundModal, EditRoundModal } from "./RoundModal.jsx";
+import RoundTimeline from "./RoundTimeline.jsx";
 import { followChannel, STATUSES } from "./statuses.js";
 
 // The name cannot be blank, so a blank is never saved and is undone on leaving the field.
@@ -33,17 +36,12 @@ function Box({ title, children }) {
   );
 }
 
-// Removing needs a second press, as deleting the Company does.
-function RemoveButton({ label, confirmLabel, onRemove }) {
-  const [armed, setArmed] = useState(false);
-  return (
-    <button className="btn" type="button" onClick={() => (armed ? onRemove() : setArmed(true))}>
-      {armed ? confirmLabel : label}
-    </button>
-  );
-}
+export default function CompanyPage({ company, editor, onAddRound, toast }) {
+  // The popup that is open, if any: "new", or the id of a round.
+  const [open, setOpen] = useState(null);
+  const opened = company.rounds.find((round) => round.id === open);
+  const close = () => setOpen(null);
 
-export default function CompanyPage({ company, editor, onSchedule }) {
   const field = (key, label, extra) => (
     <EditableField
       id={`d-${key}`}
@@ -51,16 +49,6 @@ export default function CompanyPage({ company, editor, onSchedule }) {
       value={company[key]}
       onChange={(value) => editor.setCompanyField(company.id, key, value)}
       onFinish={() => editor.finishCompanyField(company.id, key)}
-      {...extra}
-    />
-  );
-  const roundField = (round, key, label, extra) => (
-    <EditableField
-      id={`d-${round.id}-${key}`}
-      label={label}
-      value={round[key]}
-      onChange={(value) => editor.setRoundField(company.id, round.id, key, value)}
-      onFinish={() => editor.finishRoundField(round.id, key)}
       {...extra}
     />
   );
@@ -72,7 +60,6 @@ export default function CompanyPage({ company, editor, onSchedule }) {
         <a href="#companies">← All companies</a>
         <div className="actions">
           <span className="mute">Edit any field. Changes save as you type.</span>
-          <button className="btn primary" type="button" onClick={onSchedule}>Schedule interview</button>
         </div>
       </div>
       <div className="card">
@@ -84,6 +71,23 @@ export default function CompanyPage({ company, editor, onSchedule }) {
           {field("work_mode", "Work mode", { options: WORK_MODES })}
         </div>
       </div>
+      <div className="card">
+        <div className="thead">
+          <h2>Interview timeline</h2>
+          <button className="add" type="button" aria-label="Add interview round" title="Add interview round" onClick={() => setOpen("new")}>
+            +
+          </button>
+        </div>
+        {company.rounds.length > 0 ? (
+          <RoundTimeline rounds={company.rounds} onOpen={setOpen} />
+        ) : (
+          <p className="mute">No interview scheduled yet.</p>
+        )}
+      </div>
+      {open === "new" && <AddRoundModal onSave={onAddRound} onClose={close} toast={toast} />}
+      {opened && (
+        <EditRoundModal companyId={company.id} round={opened} editor={editor} onClose={close} toast={toast} />
+      )}
       <div className="two">
         <Box title="Recruiter">
           <div className="fields">
@@ -146,32 +150,6 @@ export default function CompanyPage({ company, editor, onSchedule }) {
           </div>
           {field("jd_link", "JD link", { type: "url" })}
         </div>
-      </Box>
-      <Box title={`Interview rounds (${company.rounds.length})`}>
-        {company.rounds.map((round, index) => (
-          <div className="round" key={round.id}>
-            <b>Round {index + 1}</b>
-            <div className="fields">
-              {roundField(round, "round_type", "Round", { options: ROUND_TYPES })}
-              {roundField(round, "result", "Result", { options: RESULTS })}
-              {roundField(round, "round_date", "Date", { type: "date" })}
-              {roundField(round, "round_time", "Time", { type: "time" })}
-              {roundField(round, "interviewer", "Interviewer")}
-              {roundField(round, "venue", "Meeting link or venue")}
-              {roundField(round, "questions_asked", "Questions asked", { type: "area" })}
-              {roundField(round, "feedback", "Feedback", { type: "area" })}
-              {roundField(round, "topics_to_revise", "Topics to revise", { type: "area" })}
-            </div>
-            <p>
-              <RemoveButton
-                label={`Remove round ${index + 1}`}
-                confirmLabel="Press again to remove"
-                onRemove={() => editor.removeRound(company.id, round.id)}
-              />
-            </p>
-          </div>
-        ))}
-        {company.rounds.length === 0 && <p className="mute">No interview scheduled yet.</p>}
       </Box>
       <p>
         <RemoveButton label="Delete company" confirmLabel="Press again to delete" onRemove={() => editor.remove(company)} />

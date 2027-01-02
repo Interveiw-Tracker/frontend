@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 import Toast from "./Toast.jsx";
 
-// The slide-in panel. Mounted only while open, so closing it discards everything typed.
-export default function Panel({ title, onClose, toast, busy, children }) {
+// The slide-in panel, or a centred popup with className "modal". Mounted only while open, so closing it discards everything typed.
+export default function Panel({ title, onClose, toast, busy, className, savesAsTyped, children }) {
   const dialog = useRef();
   const typed = useRef(false);
   const pressedOutside = useRef(false);
@@ -28,6 +28,7 @@ export default function Panel({ title, onClose, toast, busy, children }) {
   return (
     <dialog
       ref={dialog}
+      className={className}
       onClose={onClose}
       onCancel={(event) => busy.current && event.preventDefault()}
       onChange={() => {
@@ -39,7 +40,7 @@ export default function Panel({ title, onClose, toast, busy, children }) {
       }}
       // A stray click never discards what was typed; Close, Cancel and Esc still do.
       onClick={(event) => {
-        if (pressedOutside.current && isOutside(event) && !typed.current) close();
+        if (pressedOutside.current && isOutside(event) && (savesAsTyped || !typed.current)) close();
       }}
     >
       {/* A modal dialog covers the page, so messages have to be shown inside it. */}
