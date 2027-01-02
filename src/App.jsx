@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createCompany, fetchCompanies, fetchCompany, scheduleInterview } from "./api.js";
+import Calendar from "./Calendar.jsx";
 import CompaniesView from "./CompaniesView.jsx";
 import CompanyPage from "./CompanyPage.jsx";
 import { useCompanyEditor } from "./useCompanyEditor.js";
 import { confetti } from "./confetti.js";
+import { today } from "./drafts.js";
 import Header from "./Header.jsx";
 import LogContactPanel from "./LogContactPanel.jsx";
 import Overview from "./Overview.jsx";
@@ -20,6 +22,7 @@ export default function App() {
   const [state, setState] = useState({ status: "loading", companies: [] });
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("");
+  const [calendar, setCalendar] = useState(() => ({ view: "month", day: today() }));
   // The open panel, if any: { kind: "log" } or { kind: "schedule", companyId }.
   const [panel, setPanel] = useState(null);
   const closePanel = () => setPanel(null);
@@ -169,8 +172,8 @@ export default function App() {
             {state.status === "ready" && page === "overview" && !company && (
               <Overview companies={state.companies} onOpen={openCountCard} onMove={moveCompany} />
             )}
-            {state.status === "ready" && page === "calendar" && (
-              <p className="mute">{PAGES[page]} is not built yet.</p>
+            {state.status === "ready" && page === "calendar" && !company && (
+              <Calendar companies={state.companies} shown={calendar} onShow={setCalendar} />
             )}
           </div>
         </main>
