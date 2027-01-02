@@ -10,10 +10,10 @@ async function readPdf(file) {
   pdfjs.GlobalWorkerOptions.workerSrc = workerSrc;
   const loading = pdfjs.getDocument({ data: await file.arrayBuffer() });
   try {
-    const document = await loading.promise;
+    const pdf = await loading.promise;
     const pages = [];
-    for (let number = 1; number <= document.numPages; number++) {
-      const { items } = await (await document.getPage(number)).getTextContent();
+    for (let number = 1; number <= pdf.numPages; number++) {
+      const { items } = await (await pdf.getPage(number)).getTextContent();
       pages.push(items.map((item) => (item.str ?? "") + (item.hasEOL ? "\n" : "")).join(""));
     }
     return pages.join("\n");
