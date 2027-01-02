@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { deleteCompany, updateCompany, updateRound } from "./api.js";
 import { confetti } from "./confetti.js";
 import { blanksToNull } from "./drafts.js";
+import { appendText, readJobDescription } from "./readJobDescription.js";
 import { createSaver } from "./saver.js";
 
 // Edits show on screen at once and are saved behind the scenes.
-export function useCompanyEditor({ setCompanies, showToast }) {
+export function useCompanyEditor({ setCompanies, findCompany, showToast }) {
   const [saver] = useState(() => createSaver({ onError: () => showToast("Could not save") }));
   const edited = useRef(new Set());
 
@@ -34,11 +35,35 @@ export function useCompanyEditor({ setCompanies, showToast }) {
   const patchCompany = (id, patch) =>
     setCompanies((companies) => companies.map((company) => (company.id === id ? patch(company) : company)));
 
+  const setCompanyField = (id, field, value) => {
+    patchCompany(id, (company) => ({ ...company, [field]: value }));
+    change(`company-${id}`, send(updateCompany, id), field, value);
+    if (field === "status" && value === "Offer") confetti();
+  };
+
   return {
-    setCompanyField(id, field, value) {
-      patchCompany(id, (company) => ({ ...company, [field]: value }));
-      change(`company-${id}`, send(updateCompany, id), field, value);
-      if (field === "status" && value === "Offer") confetti();
+    setCompanyField,
+    // The text goes to the Company the file was picked for, even if the user has since left its page.
+    async addJobDescriptionFile(id, file) {
+      if (!file) return;
+      showToast(`Reading ${file.name}…`);
+      let text;
+      try {
+        text = await readJobDescription(file);
+      } catch {
+        showToast("Could not read this file. Paste the text instead.");
+        return;
+      }
+      if (!text) {
+        showToast("No text found. Paste the job description instead.");
+        return;
+      }
+      // Looked up only now, so that anything typed while reading is kept.
+      const company = findCompany(id);
+      if (!company) return;
+      setCompanyField(id, "jd_text", appendText(company.jd_text, text));
+      edited.current.delete(`company-${id}.jd_text`);
+      showToast((await saver.finish(`company-${id}`, "jd_text")) ? "Job description added" : "Could not save");
     },
     setRoundField(companyId, roundId, field, value) {
       patchCompany(companyId, (company) => ({

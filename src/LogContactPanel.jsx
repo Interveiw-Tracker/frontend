@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { CHANNELS, SOURCES, WORK_MODES } from "./choices.js";
 import { newCompany, newRound, toPayload } from "./drafts.js";
 import { Field, Select } from "./fields.jsx";
+import { appendText, JD_FILE_TYPES, readJobDescription } from "./readJobDescription.js";
 import RoundFields from "./RoundFields.jsx";
 import { STATUSES } from "./statuses.js";
 import Panel from "./Panel.jsx";
@@ -11,6 +12,7 @@ export default function LogContactPanel({ onSave, onClose, toast }) {
   const saving = useRef(false);
   const [draft, setDraft] = useState(newCompany);
   const [nameMissing, setNameMissing] = useState(false);
+  const [fileMessage, setFileMessage] = useState("The text from the file is added to the box above.");
 
   const set = (key, value) => setDraft((current) => ({ ...current, [key]: value }));
   const setRound = (index, key, value) =>
@@ -19,6 +21,23 @@ export default function LogContactPanel({ onSave, onClose, toast }) {
       rounds: current.rounds.map((round, i) => (i === index ? { ...round, [key]: value } : round)),
     }));
   const bind = (key) => ({ id: `f-${key}`, value: draft[key], onChange: (value) => set(key, value) });
+
+  // If the panel closes while a file is being read, these updates are dropped with it.
+  const addFile = async (file) => {
+    if (!file) return;
+    setFileMessage(`Reading ${file.name}…`);
+    try {
+      const text = await readJobDescription(file);
+      if (!text) {
+        setFileMessage("No text found in this file. It may be a scanned image, so paste the text instead.");
+        return;
+      }
+      setDraft((current) => ({ ...current, jd_text: appendText(current.jd_text, text) }));
+      setFileMessage(`Added the text from ${file.name}. Press Save to keep it.`);
+    } catch {
+      setFileMessage("Could not read this file. Use a PDF, .docx or text file, or paste the text.");
+    }
+  };
 
   const submit = async (event) => {
     event.preventDefault();
@@ -67,6 +86,11 @@ export default function LogContactPanel({ onSave, onClose, toast }) {
             </label>
             <Field label="What we discussed" type="area" full {...bind("discussion_notes")} />
             <Field label="Job description (paste or type)" type="area" rows={8} full {...bind("jd_text")} />
+            <div className="full">
+              <label htmlFor="jdfile">Or upload it (PDF, Word .docx or text file)</label>
+              <input id="jdfile" type="file" accept={JD_FILE_TYPES} onChange={(event) => addFile(event.target.files[0])} />
+              <div className="mute" role="status">{fileMessage}</div>
+            </div>
           </div>
           <details>
             <summary>More details (role, status, CTC)</summary>
