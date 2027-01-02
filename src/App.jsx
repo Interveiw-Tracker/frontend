@@ -50,12 +50,12 @@ export default function App() {
   // An unknown id falls back to the list, as in the design.
   const company = state.companies.find((candidate) => candidate.id === companyId);
 
-  const openCountCard = ({ page, filter }) => {
-    if (!page) {
-      setFilter(filter);
+  const openCountCard = (card) => {
+    if (!card.page) {
+      setFilter(card.filter);
       setSearch("");
     }
-    window.location.hash = page ?? "companies";
+    window.location.hash = card.page ?? "companies";
   };
 
   const moveCompany = (id, status) => {

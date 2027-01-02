@@ -9,8 +9,6 @@ import { createSaver } from "./saver.js";
 export function useCompanyEditor({ setCompanies, findCompany, showToast }) {
   const [saver] = useState(() => createSaver({ onError: () => showToast("Could not save") }));
   const edited = useRef(new Set());
-  // The last status move of each Company that is still being saved.
-  const moves = useRef(new Map());
 
   useEffect(() => {
     const warn = (event) => {
@@ -44,26 +42,22 @@ export function useCompanyEditor({ setCompanies, findCompany, showToast }) {
   };
 
   // Unlike a typed edit, a move only shows once it is saved, so a failed one leaves the Company where it was.
-  const move = (company, status) => {
+  const move = async (company, status) => {
     const { id, name } = company;
-    if (company.status === status && !moves.current.has(id)) return;
-    const save = async () => {
-      try {
-        // A waiting edit goes first, so that it cannot undo the move.
-        if (!(await saver.flush(`company-${id}`))) throw new Error("An earlier edit is not saved");
-        await updateCompany(id, { status });
-      } catch {
-        showToast("Could not save");
-        return;
-      }
-      patchCompany(id, (current) => ({ ...current, status }));
-      showToast(`${name} moved to ${status}`);
-      if (status === "Offer") confetti();
-    };
-    // One move at a time per Company, in the order they were made.
-    const next = (moves.current.get(id) ?? Promise.resolve()).then(save);
-    moves.current.set(id, next);
-    next.finally(() => moves.current.get(id) === next && moves.current.delete(id));
+    const key = `company-${id}`;
+    // Moving back while an earlier move is still being saved is a change, though the card has not moved yet.
+    if (company.status === status && !saver.isBusy(key)) return;
+    const moved = await saver.exclusive(key, async () => {
+      await updateCompany(id, { status });
+      // A status chosen while this was being saved is newer, and is sent next.
+      if (!saver.isWaiting(key, "status")) patchCompany(id, (current) => ({ ...current, status }));
+    });
+    if (!moved) {
+      showToast("Could not save");
+      return;
+    }
+    showToast(`${name} moved to ${status}`);
+    if (status === "Offer") confetti();
   };
 
   return {
