@@ -1,5 +1,5 @@
 import { formatDate, formatSalary, formatTentativeDate } from "./format.js";
-import { STATUS_COLOURS } from "./statuses.js";
+import Pill from "./Pill.jsx";
 
 const HEADINGS = ["Company", "Status", "Recruiter", "Salary discussed", "Location", "Contacted on", "Tentative date"];
 
@@ -20,7 +20,7 @@ export default function CompanyTable({ companies }) {
               <div className="mute">{company.role}</div>
             </td>
             <td>
-              <span className="pill" style={{ "--c": STATUS_COLOURS[company.status] }}>{company.status}</span>
+              <Pill status={company.status} />
             </td>
             <td>
               {company.recruiter_name}

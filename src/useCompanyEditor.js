@@ -9,6 +9,8 @@ import { createSaver } from "./saver.js";
 export function useCompanyEditor({ setCompanies, findCompany, showToast }) {
   const [saver] = useState(() => createSaver({ onError: () => showToast("Could not save") }));
   const edited = useRef(new Set());
+  // The last status move of each Company that is still being saved.
+  const moves = useRef(new Map());
 
   useEffect(() => {
     const warn = (event) => {
@@ -41,7 +43,31 @@ export function useCompanyEditor({ setCompanies, findCompany, showToast }) {
     if (field === "status" && value === "Offer") confetti();
   };
 
+  // Unlike a typed edit, a move only shows once it is saved, so a failed one leaves the Company where it was.
+  const move = (company, status) => {
+    const { id, name } = company;
+    if (company.status === status && !moves.current.has(id)) return;
+    const save = async () => {
+      try {
+        // A waiting edit goes first, so that it cannot undo the move.
+        if (!(await saver.flush(`company-${id}`))) throw new Error("An earlier edit is not saved");
+        await updateCompany(id, { status });
+      } catch {
+        showToast("Could not save");
+        return;
+      }
+      patchCompany(id, (current) => ({ ...current, status }));
+      showToast(`${name} moved to ${status}`);
+      if (status === "Offer") confetti();
+    };
+    // One move at a time per Company, in the order they were made.
+    const next = (moves.current.get(id) ?? Promise.resolve()).then(save);
+    moves.current.set(id, next);
+    next.finally(() => moves.current.get(id) === next && moves.current.delete(id));
+  };
+
   return {
+    move,
     setCompanyField,
     // The text goes to the Company the file was picked for, even if the user has since left its page.
     async addJobDescriptionFile(id, file) {
