@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createCompany, fetchCompanies, fetchCompany, scheduleInterview } from "./api.js";
 import CompaniesView from "./CompaniesView.jsx";
 import CompanyPage from "./CompanyPage.jsx";
@@ -41,7 +41,11 @@ export default function App() {
     (change) => setState((current) => ({ ...current, companies: change(current.companies) })),
     [],
   );
-  const editor = useCompanyEditor({ setCompanies, showToast });
+  // For work that finishes later and needs the Companies as they are by then.
+  const latestCompanies = useRef(state.companies);
+  latestCompanies.current = state.companies;
+  const findCompany = (id) => latestCompanies.current.find((candidate) => candidate.id === id);
+  const editor = useCompanyEditor({ setCompanies, findCompany, showToast });
   // An unknown id falls back to the list, as in the design.
   const company = state.companies.find((candidate) => candidate.id === companyId);
 

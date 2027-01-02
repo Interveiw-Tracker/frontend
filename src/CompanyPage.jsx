@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { CHANNELS, RESULTS, ROUND_TYPES, SOURCES, WORK_MODES } from "./choices.js";
 import EditableField from "./EditableField.jsx";
+import { JD_FILE_TYPES } from "./readJobDescription.js";
 import { STATUSES } from "./statuses.js";
 
 // The name cannot be blank, so a blank is never saved and is undone on leaving the field.
@@ -116,6 +117,15 @@ export default function CompanyPage({ company, editor, onSchedule }) {
       <Box title="Job description">
         <div className="fields">
           {field("jd_text", "Paste or type", { type: "area", rows: 8 })}
+          <div className="wide">
+            <label htmlFor="jdfile2">Or upload a PDF, .docx or text file</label>
+            <input
+              id="jdfile2"
+              type="file"
+              accept={JD_FILE_TYPES}
+              onChange={(event) => editor.addJobDescriptionFile(company.id, event.target.files[0])}
+            />
+          </div>
           {field("jd_link", "JD link", { type: "url" })}
         </div>
       </Box>
